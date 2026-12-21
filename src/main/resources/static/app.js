@@ -16,3 +16,4 @@ async function submitBooking(e){e.preventDefault();if(!$('#purpose').value.trim(
 async function cancelBooking(id){if(!confirm('确定取消这条预约吗？'))return;await api('/api/bookings/'+id+'?userId=1',{method:'DELETE'});state.bookings=state.bookings.filter(b=>String(b.id)!==String(id));renderBookings();toast('预约已取消')}
 function init(){const d=new Date();d.setDate(d.getDate()+1);$('#booking-date').value=iso(d);$$('[data-view]').forEach(n=>n.onclick=()=>showView(n.dataset.view));$$('[data-go]').forEach(n=>n.onclick=()=>showView(n.dataset.go));$('#get-recommend').onclick=getRecommend;$('#booking-form').onsubmit=submitBooking;$('#refresh').onclick=()=>{load();toast('数据已刷新')};load()}init();
 
+
