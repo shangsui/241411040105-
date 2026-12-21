@@ -22,8 +22,10 @@ public class BookingService {
   Booking b=new Booking();b.setUserId(r.getUserId());b.setLabId(r.getLabId());b.setBookingDate(r.getBookingDate());b.setStartTime(r.getStartTime());b.setEndTime(r.getEndTime());b.setPurpose(r.getPurpose());b.setSmartScore(score(r.getPurpose(),lab));b.setRecommendationReason(reason(r.getPurpose(),lab));bookingMapper.insert(b);return b;
  }
  public void cancel(Long id,Long uid){if(bookingMapper.cancel(id,uid)==0)throw new IllegalArgumentException("Booking does not exist or was cancelled");}
- private boolean has(String x,int... codes){for(int c:codes)if(x.indexOf((char)c)>=0)return true;return false;}\n private int score(String p,Lab l){String x=p.toLowerCase();int s=72;if((x.contains("vision")||x.contains("machine")||has(x,0x89c6,0x673a))&&l.getId()==1)s+=18;if((x.contains("weld")||x.contains("circuit")||has(x,0x710a,0x7535))&&l.getId()==2)s+=16;if((x.contains("paper")||x.contains("data")||has(x,0x8bba,0x6570))&&l.getId()==3)s+=14;return Math.min(s,98);}
+ private boolean has(String x,int... codes){for(int c:codes)if(x.indexOf((char)c)>=0)return true;return false;}
+ private int score(String p,Lab l){String x=p.toLowerCase();int s=72;if((x.contains("vision")||x.contains("machine")||has(x,0x89c6,0x673a))&&l.getId()==1)s+=18;if((x.contains("weld")||x.contains("circuit")||has(x,0x710a,0x7535))&&l.getId()==2)s+=16;if((x.contains("paper")||x.contains("data")||has(x,0x8bba,0x6570))&&l.getId()==3)s+=14;return Math.min(s,98);}
  private String reason(String p,Lab l){String x=p.toLowerCase();if((x.contains("vision")||x.contains("machine")||has(x,0x89c6,0x673a))&&l.getId()==1)return "Equipment tags match the experiment purpose";if((x.contains("weld")||x.contains("circuit")||has(x,0x710a,0x7535))&&l.getId()==2)return "Oscilloscope and hardware bench fit the task";return "Combined score from open slots, equipment and usage history";}
  public Map<String,Object> dashboard(){Map<String,Object>m=new HashMap<>();m.put("upcoming",bookingMapper.countUpcoming());m.put("today",bookingMapper.countToday());m.put("week",bookingMapper.countWeek());m.put("needAttention",bookingMapper.countNeedAttention());m.put("dailyStats",bookingMapper.dailyStats());return m;}
 }
+
 
