@@ -1,0 +1,3 @@
+package cn.campus.smartlab.controller;
+import cn.campus.smartlab.dto.ApiResponse; import cn.campus.smartlab.entity.User; import cn.campus.smartlab.mapper.UserMapper; import org.springframework.web.bind.annotation.*; import java.util.Map;
+@RestController @RequestMapping("/api/auth") public class AuthController {private final UserMapper mapper;public AuthController(UserMapper mapper){this.mapper=mapper;}@PostMapping("/login") public ApiResponse<?> login(@RequestBody Map<String,String> b){User u=mapper.login(b.get("username"),b.get("password"));if(u==null)return ApiResponse.fail("账号或密码错误");u.setPassword(null);return ApiResponse.ok(Map.of("user",u,"token","demo-token-"+u.getId()));}}

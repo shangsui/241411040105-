@@ -1,0 +1,4 @@
+USE smart_lab_scheduler;
+INSERT INTO users(username,display_name,password,role,major) VALUES ('20240101','林同学','123456','STUDENT','智能科学与技术'),('teacher01','王老师','123456','TEACHER','计算机科学与技术');
+INSERT INTO labs(name,building,floor,capacity,status,focus,equipment_summary,image_url) VALUES ('A-203 机器视觉实验室','实训楼 A',2,24,'OPEN','机器视觉','工业相机、光学平台、GPU 工作站',''),('B-108 嵌入式工坊','实训楼 B',1,18,'OPEN','硬件开发','示波器、焊接台、STM32 套件',''),('C-401 数据智能工作室','创新楼 C',4,32,'OPEN','数据计算','高性能工作站、白板、静音工位',''),('A-305 机器人调试间','实训楼 A',3,12,'OPEN','机器人','机械臂、激光雷达、安全围栏','');
+INSERT INTO bookings(user_id,lab_id,booking_date,start_time,end_time,purpose,status,smart_score,recommendation_reason) VALUES (1,1,CURDATE(),'14:00','16:00','目标检测模型采集','CONFIRMED',94,'设备标签与实验目的高度匹配'),(1,3,DATE_ADD(CURDATE(),INTERVAL 1 DAY),'18:00','20:00','课程论文数据清洗','CONFIRMED',88,'安静工位与高性能计算资源匹配'),(2,2,DATE_ADD(CURDATE(),INTERVAL 2 DAY),'09:00','11:00','嵌入式课程答疑','CONFIRMED',91,'硬件工位和示波器资源更适合该任务');
