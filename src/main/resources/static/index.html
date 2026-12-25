@@ -1,4 +1,301 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>实验室智排</title><link rel="stylesheet" href="/app.css"></head><body><div class="shell"><aside class="sidebar"><div class="brand"><span class="brand-mark">SL</span><div><strong>实验室智排</strong><small>SMART LAB SCHEDULER</small></div></div><nav><button class="nav-item active" data-view="dashboard">▦　工作台</button><button class="nav-item" data-view="booking">＋　预约实验室</button><button class="nav-item" data-view="mine">✓　我的预约</button></nav><div class="side-note"><b>预约规则</b><p>开放时间 08:00–22:00<br>系统自动检测时段冲突</p></div><div class="user-card"><div class="avatar">林</div><div><b>林同学</b><small>智能科学与技术</small></div><button>↗</button></div></aside><main class="main"><header class="topbar"><div><p class="eyebrow">MONDAY · CAMPUS LAB</p><h1 id="page-title">工作台</h1></div><div class="top-actions"><button class="icon-btn" id="refresh">↻</button><span class="status-dot"><i></i>系统运行正常</span></div></header>
-<section id="dashboard" class="view active-view"><div class="welcome"><div><p class="eyebrow">今天也把时间留给真正重要的实验</p><h2>你好，林同学</h2><p class="muted">用真实空闲数据安排下一次实验，系统会帮你避开冲突并给出更合适的空间。</p></div><button class="primary" data-go="booking">开始预约　→</button></div><div class="metrics" id="metrics"></div><div class="grid-2"><section class="panel chart-panel"><div class="panel-head"><div><h3>未来 7 天使用情况</h3><p class="muted">全校预约总量</p></div><span class="chip green">实时</span></div><div id="chart" class="bars"></div></section><section class="panel focus-panel"><div class="panel-head"><div><h3>智能建议</h3><p class="muted">基于你的近期实验记录</p></div><span class="spark">✦</span></div><div class="recommend-card"><div class="recommend-icon">⌁</div><div><b>下一次视觉实验优先选 A-203</b><p>设备匹配度 94%，明天 18:00 后仍有连续时段。</p></div><button class="text-btn" data-go="booking">去预约</button></div><div class="rule-line"><span></span><small>评分由设备标签、空闲时段和历史偏好共同计算</small></div></section></div><section class="panel table-panel"><div class="panel-head"><div><h3>近期预约</h3><p class="muted">你最近的实验安排</p></div><button class="text-btn" data-go="mine">查看全部 →</button></div><div class="table-wrap"><table><thead><tr><th>实验室</th><th>日期</th><th>时间</th><th>实验目的</th><th>匹配度</th><th>状态</th></tr></thead><tbody id="recent-table"></tbody></table></div></section></section>
-<section id="booking" class="view"><div class="section-intro"><div><p class="eyebrow">SMART BOOKING</p><h2>预约实验室</h2><p class="muted">告诉系统你要做什么，先看推荐，再确认时段。</p></div><div class="stepper"><b>01</b><span></span><b class="dim">02</b><span></span><b class="dim">03</b></div></div><div class="booking-layout"><section class="panel form-panel"><div class="panel-head"><h3>预约信息</h3><span class="required-note">* 必填</span></div><form id="booking-form"><label>实验目的 <em>*</em><textarea id="purpose" required placeholder="例如：训练目标检测模型，需要采集室内物体图片"></textarea><small>描述越具体，推荐越准确</small></label><div class="form-row"><label>预约日期 <em>*</em><input type="date" id="booking-date" required></label><label>开始时间 <em>*</em><input type="time" id="start-time" value="18:00" required></label><label>结束时间 <em>*</em><input type="time" id="end-time" value="20:00" required></label></div><div class="form-actions"><button type="button" class="secondary" id="get-recommend">获取智能推荐</button><button type="submit" class="primary">确认预约　→</button></div></form><div id="form-feedback" class="feedback" hidden></div></section><section class="panel suggestion-panel"><div class="panel-head"><div><h3>推荐结果</h3><p class="muted">填写实验目的后生成</p></div><span class="chip">智能评分</span></div><div id="recommendations" class="recommendations"><div class="empty-state"><div class="empty-icon">⌁</div><b>还没有推荐结果</b><p>先描述实验目的，系统会从设备和时段两个维度开始匹配。</p></div></div></section></div></section>
-<section id="mine" class="view"><div class="section-intro"><div><p class="eyebrow">MY BOOKINGS</p><h2>我的预约</h2><p class="muted">管理即将开始的实验时段。</p></div><button class="primary" data-go="booking">＋ 新建预约</button></div><section class="panel table-panel"><div class="filter-row"><div class="tabs"><button class="tab active">全部</button><button class="tab">即将开始</button><button class="tab">已完成</button></div><span class="muted" id="booking-count"></span></div><div class="table-wrap"><table><thead><tr><th>实验室</th><th>日期</th><th>时间</th><th>实验目的</th><th>智能评分</th><th>操作</th></tr></thead><tbody id="mine-table"></tbody></table></div></section></section></main></div><div id="toast" class="toast"></div><script src="/app.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="校园实验室预约、冲突检测与智能推荐系统">
+    <title>实验室智排</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/app.css?v=20261225a">
+</head>
+<body>
+<section id="login-view" class="auth-view">
+    <div class="auth-card">
+        <div class="auth-mark">SL</div>
+        <p class="eyebrow">校园实验室预约平台</p>
+        <h1>实验室智排</h1>
+        <p class="auth-intro">先描述实验目的，再选择适合且可用的实验空间。</p>
+        <form id="login-form" class="auth-form">
+            <label>
+                账号
+                <input id="login-username" name="username" autocomplete="username" required placeholder="请输入学号或工号">
+            </label>
+            <label>
+                密码
+                <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="请输入密码">
+            </label>
+            <button class="primary full-width" type="submit">登录系统</button>
+            <p id="login-feedback" class="feedback error" hidden></p>
+        </form>
+        <p class="auth-hint">演示账号 20240101，密码 123456</p>
+    </div>
+</section>
+
+<div id="app-view" class="app-shell" hidden>
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-mark">SL</span>
+            <div>
+                <strong>实验室智排</strong>
+                <small>校园实验空间管理</small>
+            </div>
+        </div>
+        <nav class="main-nav" aria-label="主导航">
+            <button class="nav-item active" data-view="dashboard"><span class="nav-icon">▦</span>工作台</button>
+            <button class="nav-item" data-view="booking"><span class="nav-icon">＋</span>预约实验室</button>
+            <button class="nav-item" data-view="mine"><span class="nav-icon">✓</span>我的预约</button>
+            <button class="nav-item" data-view="schedule"><span class="nav-icon">▤</span>日程视图</button>
+            <button class="nav-item" data-view="approvals" id="nav-approvals" hidden>
+                <span class="nav-icon">☑</span>审批中心
+                <span class="nav-badge" id="approval-badge" hidden>0</span>
+            </button>
+        </nav>
+        <div class="rule-note">
+            <strong>预约规则</strong>
+            <p>每日开放 08:00–22:00<br>系统会自动检查时段冲突</p>
+        </div>
+        <div class="account-card">
+            <div id="user-avatar" class="avatar">林</div>
+            <div class="account-text">
+                <strong id="user-name">同学</strong>
+                <small id="user-major">—</small>
+            </div>
+            <button id="logout" class="icon-button" title="退出登录">↗</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <p id="today-label" class="eyebrow">校园实验室</p>
+                <h1 id="page-title">工作台</h1>
+            </div>
+            <div class="top-actions">
+                <span class="status-dot"><i></i>服务正常</span>
+                <div class="notification-wrap">
+                    <button id="notif-bell" class="notif-button" type="button">
+                        通知<span id="notif-dot" class="notif-count" hidden>0</span>
+                    </button>
+                    <div id="notif-panel" class="notif-panel" hidden>
+                        <div class="notif-head">
+                            <strong>消息通知</strong>
+                            <button id="notif-read-all" class="text-button" type="button">全部已读</button>
+                        </div>
+                        <div id="notif-list" class="notif-list"></div>
+                    </div>
+                </div>
+                <button id="refresh" class="icon-button" title="刷新数据">↻</button>
+            </div>
+        </header>
+
+        <section id="dashboard" class="view active-view">
+            <div class="welcome-panel">
+                <div>
+                    <p class="eyebrow">从实验目的开始安排空间</p>
+                    <h2>你好，<span id="welcome-name">同学</span></h2>
+                    <p>系统会结合设备标签、可用时段和预约冲突，为你筛选更合适的实验室。</p>
+                </div>
+                <button class="primary" data-go="booking">开始预约 <span aria-hidden="true">→</span></button>
+            </div>
+
+            <div id="metrics" class="metrics" aria-live="polite"></div>
+
+            <div class="dashboard-grid">
+                <section class="panel chart-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>未来 7 天预约量</h2>
+                            <p>来自当前系统中的已确认预约</p>
+                        </div>
+                        <span class="tag">实时数据</span>
+                    </div>
+                    <div id="chart" class="bar-chart" aria-label="未来七天预约量图表"></div>
+                </section>
+
+                <section class="panel suggestion-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>你的安排</h2>
+                            <p>根据近期预约记录整理</p>
+                        </div>
+                    </div>
+                    <div id="suggestion-content" class="suggestion-content"></div>
+                    <button class="text-button" data-go="booking">查看推荐 <span aria-hidden="true">→</span></button>
+                </section>
+            </div>
+
+            <section class="panel table-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>近期预约</h2>
+                        <p>最近的实验室安排和状态</p>
+                    </div>
+                    <button class="text-button" data-go="mine">查看全部 <span aria-hidden="true">→</span></button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>实验室</th><th>日期</th><th>时间</th><th>实验目的</th><th>匹配度</th><th>状态</th></tr></thead>
+                        <tbody id="recent-table"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel assistant-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>规则助手</h2>
+                        <p>查询开放时间、冲突检测和推荐规则</p>
+                    </div>
+                </div>
+                <form id="assistant-form" class="assistant-form">
+                    <input id="assistant-question" required maxlength="300" placeholder="例如：我最近有哪些预约？">
+                    <button class="secondary" type="submit">提问</button>
+                </form>
+                <div class="assistant-chips" id="assistant-chips">
+                    <button type="button" class="chip" data-question="我最近有哪些预约？">我的预约</button>
+                    <button type="button" class="chip" data-question="我的审批进度怎么样？">审批进度</button>
+                    <button type="button" class="chip" data-question="现在有哪些开放的实验室？">空闲实验室</button>
+                    <button type="button" class="chip" data-question="实验室几点开放？">开放时间</button>
+                    <button type="button" class="chip" data-question="明天下午2点到4点在A-203做目标检测采集">帮我约明天</button>
+                </div>
+                <p id="assistant-answer" class="assistant-answer" hidden></p>
+            </section>
+        </section>
+
+        <section id="booking" class="view">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">预约实验室</p>
+                    <h2>先看推荐，再确认时段</h2>
+                    <p>描述实验目的后，系统会列出匹配度和时段可用性。</p>
+                </div>
+                <div class="stepper" aria-label="预约流程"><b>1 填写目的</b><span></span><b>2 选择实验室</b><span></span><b>3 确认预约</b></div>
+            </div>
+
+            <div class="booking-layout">
+                <section class="panel form-panel">
+                    <div class="panel-heading">
+                        <h2>预约信息</h2>
+                        <span class="required-note">带 * 为必填项</span>
+                    </div>
+                    <form id="booking-form">
+                        <label>实验目的 <em>*</em>
+                            <textarea id="purpose" maxlength="255" required placeholder="例如：训练目标检测模型，需要采集室内物体图片"></textarea>
+                            <small>描述任务、设备或实验对象，有助于提高匹配度。</small>
+                        </label>
+                        <div class="form-row">
+                            <label>预约日期 <em>*</em><input id="booking-date" type="date" required></label>
+                            <label>开始时间 <em>*</em><input id="start-time" type="time" value="18:00" required></label>
+                            <label>结束时间 <em>*</em><input id="end-time" type="time" value="20:00" required></label>
+                        </div>
+                        <div class="form-actions">
+                            <button id="get-recommend" class="secondary" type="button">获取推荐</button>
+                            <button class="primary" type="submit">确认预约 <span aria-hidden="true">→</span></button>
+                        </div>
+                    </form>
+                    <div id="form-feedback" class="feedback" hidden></div>
+                </section>
+
+                <section class="panel suggestion-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>推荐结果</h2>
+                            <p>选择一个时段可用的实验室</p>
+                        </div>
+                        <span class="tag">规则评分</span>
+                    </div>
+                    <div id="recommendations" class="recommendations">
+                        <div class="empty-state"><strong>还没有推荐结果</strong><p>填写实验目的后点击“获取推荐”。</p></div>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section id="mine" class="view">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">我的预约</p>
+                    <h2>管理实验时段</h2>
+                    <p>查看状态，或取消仍未开始的预约。</p>
+                </div>
+                <button class="primary" data-go="booking">新建预约 <span aria-hidden="true">→</span></button>
+            </div>
+            <section class="panel table-panel">
+                <div class="filter-row">
+                    <div class="tabs" id="mine-tabs" role="tablist">
+                        <button class="tab active" data-filter="all">全部</button>
+                        <button class="tab" data-filter="upcoming">即将开始</button>
+                        <button class="tab" data-filter="completed">已结束</button>
+                    </div>
+                    <div class="mine-tools">
+                        <div class="mine-search">
+                            <input id="mine-keyword" type="search" placeholder="搜索实验室或用途" maxlength="50">
+                            <button id="mine-search-btn" class="secondary" type="button">搜索</button>
+                        </div>
+                        <span id="booking-count" class="muted"></span>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>实验室</th><th>日期</th><th>时间</th><th>实验目的</th><th>匹配度</th><th>操作</th></tr></thead>
+                        <tbody id="mine-table"></tbody>
+                    </table>
+                </div>
+                <div id="mine-pager" class="pager"></div>
+            </section>
+        </section>
+
+        <section id="schedule" class="view">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">实验室日程</p>
+                    <h2>一周占用安排</h2>
+                    <p>按日期浏览已确认预约，选择时段前先了解实验室占用情况。</p>
+                </div>
+                <div class="week-switcher">
+                    <button id="prev-week" class="secondary" type="button">← 上一周</button>
+                    <button id="this-week" class="secondary" type="button">本周</button>
+                    <button id="next-week" class="secondary" type="button">下一周 →</button>
+                </div>
+            </div>
+            <section class="panel table-panel schedule-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2 id="week-range">—</h2>
+                        <p>仅展示状态为“已确认”的预约记录</p>
+                    </div>
+                    <span class="tag" id="week-count">0 场预约</span>
+                </div>
+                <div id="schedule-grid" class="schedule-grid"></div>
+            </section>
+        </section>
+
+        <section id="approvals" class="view">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">教师工作台</p>
+                    <h2>预约审批中心</h2>
+                    <p>通过前会再次校验实验室与个人时段冲突，驳回原因将通过通知发送给学生。</p>
+                </div>
+                <span class="tag" id="approval-pending-tag">0 条待处理</span>
+            </div>
+            <section class="panel table-panel">
+                <div class="filter-row">
+                    <div class="tabs" id="approval-tabs" role="tablist">
+                        <button class="tab active" data-status="PENDING">待审批</button>
+                        <button class="tab" data-status="CONFIRMED">已通过</button>
+                        <button class="tab" data-status="REJECTED">已驳回</button>
+                        <button class="tab" data-status="CANCELLED">已取消</button>
+                        <button class="tab" data-status="ALL">全部</button>
+                    </div>
+                </div>
+                <div id="approval-list" class="approval-list"></div>
+            </section>
+        </section>
+    </main>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+<script src="/app.js?v=20261225a"></script>
+</body>
+</html>
