@@ -4,6 +4,8 @@
 
 ## 作品信息
 
+- 作者：张驰（学号 241411040105）
+- Git 仓库：https://github.com/shangsui/241411040105-
 - 申报轨道：轨道 B，AI 辅助开发
 - 后端：JDK 17、Spring Boot 3.3.5、Spring MVC、MyBatis 3.0.3
 - 数据库：MySQL 8.0+
